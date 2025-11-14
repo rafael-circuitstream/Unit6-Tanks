@@ -7,7 +7,7 @@ public class NetworkPlayerInfo : NetworkBehaviour
 {
     public NetworkVariable<int> health = new NetworkVariable<int>
         (
-        readPerm: NetworkVariableReadPermission.Everyone, writePerm: NetworkVariableWritePermission.Server
+        readPerm: NetworkVariableReadPermission.Everyone, writePerm: NetworkVariableWritePermission.Owner
         );
 
     public NetworkVariable<FixedString32Bytes> nickname = new NetworkVariable<FixedString32Bytes>
@@ -23,15 +23,12 @@ public class NetworkPlayerInfo : NetworkBehaviour
     {
         base.OnNetworkSpawn();
 
-        if(IsLocalPlayer && IsOwner)
+        if(HasAuthority)
         {
             nickname.Value = FindAnyObjectByType<UIMultiplayerMenu>().GetNicknameInput();
-        }
-
-        if(IsServer)
-        {
             health.Value = maxHealth;
         }
+
 
         health.OnValueChanged += UpdateHealthDisplay;
         nickname.OnValueChanged += UpdateNickNameDisplay;
@@ -50,7 +47,8 @@ public class NetworkPlayerInfo : NetworkBehaviour
         healthSlider.value = newValue;
     }
 
-    public void DecreaseHealth() //BEING EXECUTED BY THE SERVER
+    [Rpc(SendTo.Owner)]
+    public void DecreaseHealthRPC() //BEING EXECUTED BY THE SERVER
     {
         health.Value--;
         if(health.Value <= 0)

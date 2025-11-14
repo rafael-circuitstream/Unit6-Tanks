@@ -30,13 +30,11 @@ public class NetworkPlayer : NetworkBehaviour
         if(IsLocalPlayer)
         {
             Debug.Log("Initializing Inputs and Variables");
-        }
 
-        if(IsOwner)
-        {
             Transform spawnPoint = FindAnyObjectByType<NetworkSpawnSystem>().GetRandomSpawnPoint();
             transform.position = spawnPoint.position;
         }
+
 
         Debug.Log("Player " + OwnerClientId + "Spawned");
 
@@ -53,7 +51,7 @@ public class NetworkPlayer : NetworkBehaviour
 
             if(Input.GetKeyDown(KeyCode.Space))
             {
-                ShootProjectileRPC();
+                ShootProjectile();
             }
         }
 
@@ -70,8 +68,7 @@ public class NetworkPlayer : NetworkBehaviour
 
     }
 
-    [Rpc(SendTo.Server)]
-    private void ShootProjectileRPC()
+    private void ShootProjectile()
     {
         NetworkBullet clonedBullet = Instantiate(tankProjectile, weaponTip.position, weaponTip.rotation);
         clonedBullet.NetworkObject.Spawn();
@@ -83,31 +80,23 @@ public class NetworkPlayer : NetworkBehaviour
     public void KillPlayer() //BEING EXECUTED BY THE SERVER
     {
         //SPAWN EFFECT (OPTIONAL)
-        CLientSide_KillPlayerRPC();
-        RespawnPlayer(); // Invoke("RespawnPlayer", 4f);
+        NetworkObject.Despawn(false);
+
+        gameObject.SetActive(false);
+        Invoke("RespawnPlayer", 4f);
     }
 
-    [Rpc(SendTo.Owner)]
-    public void CLientSide_KillPlayerRPC()
-    {
-        //LOCK INPUT
-        //MAKE TANK DISAPPEAR
-    }
 
     public void RespawnPlayer() //BEING EXECUTED BY THE SERVER
     {
-        
-        ClientSide_RespawnPlayerRPC();
-        networkPlayerInfo.health.Value = networkPlayerInfo.maxHealth;
-
-    }
-
-    [Rpc(SendTo.Owner)]
-    public void ClientSide_RespawnPlayerRPC()
-    {
-        //UNLOCK INPUT
+        gameObject.SetActive(true);
         Transform spawnPoint = FindAnyObjectByType<NetworkSpawnSystem>().GetRandomSpawnPoint();
         transform.position = spawnPoint.position;
+
+        networkPlayerInfo.health.Value = networkPlayerInfo.maxHealth;
+        
+        NetworkObject.SpawnAsPlayerObject(OwnerClientId);
+
     }
 
 

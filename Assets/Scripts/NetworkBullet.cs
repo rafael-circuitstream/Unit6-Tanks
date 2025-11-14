@@ -12,7 +12,7 @@ public class NetworkBullet : NetworkBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        if(IsServer && IsSpawned)
+        if(IsSpawned && HasAuthority)
         {
             NetworkObject.Despawn();
 
@@ -20,7 +20,7 @@ public class NetworkBullet : NetworkBehaviour
             {
                 //Decrease health
                 NetworkPlayerInfo playerInfo = collision.collider.GetComponent<NetworkPlayerInfo>();
-                playerInfo.DecreaseHealth();
+                playerInfo.DecreaseHealthRPC();
             }
         }
     }
